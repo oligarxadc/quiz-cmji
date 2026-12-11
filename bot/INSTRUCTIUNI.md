@@ -4,13 +4,15 @@ Totul stă în repository-ul `oligarxadc/quiz-cmji`:
 - rădăcina e pagina publică (GitHub Pages din `main`): `index.html`, `img/`;
 - folderul `bot/` are scripturile, datele și aceste instrucțiuni.
 
-Comenzile de mai jos se rulează din folderul `bot/`. Python se cheamă `python3` în cloud (pe Windows: `py`).
+Comenzile de mai jos se rulează din folderul `bot/`. Pe calculatorul utilizatorului (Windows) folderul este `C:\Proiecte\Live-QA\pages\bot`, iar Python se cheamă `py` în loc de `python3` (fără `-I`, pentru că pachetele sunt instalate cu `--user`).
 
 ## 0. Pregătire
 
 ```
-python3 -m pip install -q -r requirements.txt
+py -m pip install -q --user -r requirements.txt
 ```
+
+(în cloud: `python3 -m pip install -q -r requirements.txt`)
 
 ## 1. Caută live-uri noi
 
@@ -65,7 +67,7 @@ Scrie `../index.html` (pagina publică) și `mail/<id>.html` (corpul scurt al ma
 
 ## 5. Urcă pe GitHub
 
-Din rădăcina repository-ului, pe branch-ul `main`:
+Din rădăcina repository-ului (`C:\Proiecte\Live-QA\pages` pe calculator), pe branch-ul `main`:
 
 ```
 git add -A
