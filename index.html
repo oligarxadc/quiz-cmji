@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz-uri CMJI – întrebări și răspunsuri</title>
+<meta name="claude:search" content="Arhivă de fișe de studiu cu întrebările unor quiz-uri de cultură generală transmise live pe YouTube, câte una pentru fiecare ediție, grupate pe runde. Fiecare întrebare are răspunsul ascuns, pe care îl dezvălui cu un clic și apoi îl notezi ca știut sau nu, cu scor separat pe ediție. Arată ca un set de cartonașe de quiz cu bandă roșie.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vioi, de seară de quiz, dar curat ca o fișă de concurs
+   IDEA: teancul de cartonașe ale prezentatorului: întrebarea în față, răspunsul pe spate
+   PICTURE: lista de cartonașe însăși, cu scorul personal mare în banda de sus
+   COLOUR and TYPE: alb, bandă roșie de emisiune #c8102e, cerneală aproape neagră, verde-albastru #137a7f pentru „știam”; Archivo 800 + 400
+   LAYOUT: bandă roșie cu ediția și scorul, rând de ediții și runde, apoi cartonașe într-o coloană lizibilă */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141012);--ink:light-dark(#17121a,#f3eef0);--mut:light-dark(#5e5660,#b4aab0);--red:#c8102e;--card:light-dark(#ffffff,#1f191c);--line:light-dark(#e6e0e2,#3a3034);--ans:light-dark(#fff1f3,#2c1a1f);--ok:#137a7f;--no:light-dark(#8a8186,#8f858a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{background:var(--red);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(20px,3vw,32px)}
+.top .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.sub{margin:0;max-width:60ch;opacity:.92}
+.sub a{color:#fff}
+.eds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.eds a{font:600 14px/1 Archivo,sans-serif;color:#fff;text-decoration:none;padding:10px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);min-height:40px;display:inline-flex;align-items:center}
+.eds a[aria-current=page]{background:#fff;color:var(--red);border-color:#fff}
+.score{text-align:right}
+.score b{display:block;font-size:clamp(40px,7vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score span{font-size:14px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:10px;overflow:hidden;grid-column:1/-1}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:10px max(5vw,16px);max-width:900px;margin:0 auto}
+.scroll a,.tool{flex:none;font:600 14px/1 Archivo,sans-serif;padding:12px 14px;border-radius:22px;border:1px solid var(--line);text-decoration:none;background:var(--card);color:var(--ink);cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.scroll a:hover,.tool:hover{border-color:var(--red)}
+main{max-width:860px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+section{padding-top:28px}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:800}
+.rnote{color:var(--mut);margin:0 0 14px;font-size:15px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.q.k{border-color:var(--ok)}.q.n{opacity:.8}
+.qh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:6px}
+.num{font-weight:800;color:var(--red);font-size:16px}
+.pts{background:var(--red);color:#fff;border-radius:10px;padding:1px 8px;font-weight:600;font-size:13px;white-space:nowrap}
+.qh a{margin-left:auto;white-space:nowrap}
+.qt{margin:0 0 12px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,.scroll a:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.eds a:focus-visible,.sub a:focus-visible{outline-color:#fff}
+.rev{background:var(--red);border-color:var(--red);color:#fff}
+.q.open .rev{background:var(--card);color:var(--ink);border-color:var(--line)}
+.ans{display:none;margin:12px 0 0;background:var(--ans);border-radius:10px;padding:12px 14px}
+.q.open .ans{display:block;animation:in .25s ease}
+.ans b{font-size:18px;display:block}
+.ans p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.mark{display:none;gap:8px}.q.open .mark{display:flex}
+.mk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.mn[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.foot{color:var(--mut);font-size:14px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.q.open .ans{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.top .in{grid-template-columns:1fr}.score{text-align:left}.qh a{margin-left:0}}
+html{scroll-padding-top:72px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <div class="eds" id="eds" aria-label="Ediții"></div>
+    <h1 id="qtitle">Quiz, întrebări și răspunsuri</h1>
+    <p class="sub" id="qsub"></p>
+  </div>
+  <div class="score"><b id="sc">0 / 0</b><span id="sd">puncte știute din cele verificate</span></div>
+  <div class="bar"><i id="br"></i></div>
+</div></header>
+<nav aria-label="Runde"><div class="scroll" id="nav"></div></nav>
+<main>
+  <div class="tools">
+    <button class="tool" id="showAll">Arată toate răspunsurile</button>
+    <button class="tool" id="hideAll">Ascunde toate</button>
+    <button class="tool" id="reset">Resetează scorul ediției</button>
+  </div>
+  <div id="list"></div>
+  <p class="foot">Extras din subtitrarea automată a transmisiunilor Clubului Moldovenesc de Jocuri Intelectuale. Întrebările sunt rezumate, iar numele proprii sunt corectate unde era clar ce se aude. De regulă, întrebarea 4 din fiecare rundă valorează 2 puncte, iar finala 4 (răspunsul greșit scade 4). Rundele cu imagini se urmăresc mai bine în video, la minutul indicat.</p>
+</main>
+<script>
+{
+const Q=[{"id": "FK8nwa-sOH0", "key": "quiz167-v1", "title": "Quizul #167", "date": "2026-12-07", "url": "https://www.youtube.com/watch?v=FK8nwa-sOH0", "rounds": [{"id": "r1", "t": "Runda 1 · Diverse", "a": 1763, "q": [[440, "O companie elvețiană produce variante electronice ale unui obiect, la care „umplerea” virtuală se poate regla. Numiți obiectul printr-un cuvânt de origine greacă.", "Clepsidra", "Din grecescul kleptein (a fura) și hydor (apă). Elveția, țara ceasurilor, face acum și clepsidre electronice."], [520, "În noaptea de 25 aprilie 2024, un mecanism rotativ s-a rupt și a căzut pe trotuar, luând cu el literele M, O și U de pe fațadă. Localul, vechi de 135 de ani, spunea că nu i se mai întâmplase așa ceva. Numiți localul.", "Moulin Rouge", "Au căzut paletele morii de pe faimosul cabaret parizian."], [598, "În primăvara lui 2022, Burger King a introdus temporar burgeri cu castraveți și gem, cu înghețată și cartofi prăjiți, cu zmeură și vită. Cui se adresau?", "Femeilor însărcinate", "Promoția a fost în mai, luna în care multe țări sărbătoresc Ziua Mamei."], [669, "Compozitorul Étienne Méhul (1763–1817), sătul de zgomotul orașului, ar fi făcut o cerere neobișnuită. Chiar aprobată, după un eveniment din 1789 ar fi trebuit să caute altă soluție. Care eveniment?", "Căderea Bastiliei (14 iulie 1789)", "Ceruse să fie închis în Bastilia, ca să compună în liniște. Cererea i-a fost respinsă."], [735, "În 1916, medicul german Gerhard Stalling se plimba cu un pacient și cu încă cineva. Chemat urgent, i-a cerut pacientului ceva, iar la întoarcere a fost plăcut surprins. Curând a deschis prima școală pentru „ei”. Numiți-i în câteva cuvinte.", "Câinii-ghid pentru nevăzători", "Pacientul era un soldat orb. Doctorul l-a rugat să-i țină câinele, iar câinele l-a condus singur pe alee. Școala ajunsese să dreseze ~600 de câini pe an."], [818, "După căderea regimului, regele Eduard al II-lea al Angliei, închis la Castelul Berkeley, se temea că va fi otrăvit. În primele trei luni a comandat 280 de… ce anume?", "Ouă", "Căuta mâncare greu de otrăvit. A murit totuși acolo, probabil asasinat."], [880, "Lepra produce noduli pe corp și întunecarea pielii. Din secolul XVI, unii europeni credeau că te poți îmbolnăvi de lepră dacă mănânci… ce anume?", "Cartofi", "Tuberculii semănau cu membrele deformate și cu leziunile bolnavilor de lepră."]]}, {"id": "r2", "t": "Runda 2 · Mari în natură", "a": 1906, "q": [[1050, "În ultimele secole a provocat circa 450 de naufragii. Numiți-o în patru cuvinte.", "Marea Barieră de Corali", ""], [1125, "Țesuturile sale sunt foarte poroase și absorb cantități enorme de umiditate. De aceea se știu cazuri în care gloanțele au străpuns exemplare groase de circa 10 m. Despre ce e vorba?", "Baobabul", ""], [1203, "În 1768, un oficial englez a anchetat de ce navele comerciale britanice făceau cu câteva zile mai mult spre America decât la întoarcere, bănuind sabotaj. De vină era, de fapt, „el”. Numiți-l.", "Gulf Stream (Curentul Golfului)", "Curentul oceanic încetinește navele într-o direcție și le accelerează în cealaltă."], [1272, "În secolul XVIII, în Senegal, Michel Adanson a văzut un tânăr localnic călare pe un X întrecând ușor cel mai bun cal. Cursele de X fac parte dintr-un festival anual la o fermă din Arizona. Ce e X?", "Struțul", "Cea mai mare pasăre: nu zboară, dar aleargă foarte repede."], [1345, "La începutul secolului XVII, regele Christian al IV-lea al Danemarcei a trimis acolo o expediție, ca să caute urme ale vechilor așezări scandinave. Unde, exact?", "Groenlanda", "Cea mai mare insulă de pe Pământ e azi teritoriu autonom al Danemarcei."], [1423, "Santiago Calatrava a vrut ca un muzeu din Valencia să semene cu un Y. Muzeul de Istorie Naturală din Herson își dedică cea mai mare sală, de ~30 m, unui Y. Numiți Y în trei cuvinte.", "Scheletul de balenă", ""], [1495, "Împărăteasa Xiaowen a fost înmormântată cu un X, iar împăratul Taizong a comandat o cuvertură din blană de X. Azi se știe unde se află fiecare dintre cele ~2500 de exemplare. Ce e X?", "Ursul panda (panda mare)", "Specia a fost mult timp pe cale de dispariție, așa că fiecare exemplar e monitorizat."]]}, {"id": "r3", "t": "Runda 3 · Activități distractive", "a": 3707, "q": [[2070, "O fotografie de la începutul lui 1893 arată studenți de la Princeton după ce s-au entuziasmat prea tare la o „alfă cu X-uri”. Numiți alfa și X-urile prin cuvinte care încep cu aceeași literă.", "Bătaie cu bulgări (de zăpadă)", "La Princeton era o tradiție între boboci și studenții din anul II."], [2140, "Primele astfel de locuri publice au apărut la Berlin la mijlocul secolului XIX, datorită lui Friedrich Fröbel, care voia să compenseze faptul că nu toate familiile își permiteau o vacanță la mare. Ce material găseai acolo? (5 litere)", "Nisip", "Locurile de joacă cu nisip pentru copii."], [2226, "La începutul secolului XX, Milton Patton a făcut pe acest obiect marcaje ca pe o riglă. Nu atât pentru lăudăroși, cât ca să eviți amenzile pentru exemplarele prea mici. Ce obiect?", "Undița", "Pescarul putea măsura peștele pe loc, față de limita legală."], [2301, "Steve Sewell, proprietarul unui hotel din Aspen (Colorado), a făcut un gard de 23 m din aceste obiecte lăsate de turiști. Ce obiecte?", "Schiurile", "Aspen e stațiune montană, iar turiștii uită sau lasă acolo schiuri vechi."], [2370, "Un bărbat de 86 de ani spune că face asta zilnic, ca să-și normalizeze tensiunea și să-și limpezească mintea. Face asta și eroul unui monument din Australia. Ce face?", "Stă în cap (cu capul în jos)", "„Unde, dacă nu în Australia?”, la antipozi."], [2443, "Vechiul tratat persan Chatrang-namak vorbește despre simbolismul lor: pământul, ziua și noaptea, mișcarea planetelor, zodiacul. Ce sunt ele? (5 litere)", "Table (narde)", "Tabla = pământul, piesele albe și negre = ziua și noaptea, zarurile = planetele, cele 12 poziții = zodiacul."], [2515, "În secolul XIX, înainte ca activitatea să devină sport olimpic, concurenții desenau figuri folosindu-le. Existau ghiduri cu cele mai frumoase figuri realizabile fără a te desprinde de suprafață. Ce trebuia să folosești?", "Patinele", "Patinajul artistic cerea pe atunci desenarea efectivă a unor figuri pe gheață."]]}, {"id": "r4", "t": "Runda 4 · Wordle", "a": 3849, "n": "Toate răspunsurile au 5 litere. În sală și pe ecran exista o grilă de tip Wordle (galben = literă din răspunsul final, poziție greșită; verde = poziție corectă), iar întrebarea 7 era răspunsul final.", "q": [[2784, "Dezvoltatorii noii Toyota Supra au studiat mult această disciplină, ca să îmbunătățească sistemul de control automat. Numiți-o printr-un englezism.", "Drift", "Virarea mașinii într-un derapaj controlat."], [2860, "În 1941, două crucișătoare britanice urmăreau cuirasatul Bismarck, care a scăpat datorită unui Y ce i-a derutat pe britanici. Numiți Y printr-un cuvânt de origine franceză.", "Miraj", "Părea că Bismarck își schimbă direcția, iar britanicii au ales cursul greșit."], [2943, "În 1945, Japonia a avut o recoltă slabă de orez, iar SUA au inundat piața cu făină ieftină. Așa a devenit popular acest preparat. Care?", "Ramen", "Bulion cu tăiței de grâu."], [3013, "Creatorii Fantastic Four s-au inspirat pentru unul dintre personaje din mitologia evreiască, din poveștile despre „el”. Numiți-l.", "Golem", "The Thing (Ben Grimm) seamănă cu creatura legendară din lut."], [3080, "În campanii, otomanii purtau uneori sub armură cămăși despre care credeau că sporesc protecția. Erau scumpe și greu de făcut, fiind acoperite complet cu fragmente din „el”. Ce e el?", "Coranul", "Textul era scris cu litere foarte mici pe cămașă, ca să apere corpul de arme."], [3156, "În anii 1930, Timothy Mara a înființat o echipă de fotbal american la închisoarea Sing Sing. Deși clubul se chema Black Sheep (Oile negre), jucătorii și-au luat porecla după alt animal. Care?", "Zebra", "De la uniformele în dungi."], [3223, "Hindușii cred că „ea” are o memorie unică: imaginea ucigașului îi rămâne în ochi, iar semenele îl pot găsi și răzbuna. Numiți-o exact.", "Cobra", "Cine ucide o cobră îi scoate ochii, ca să evite răzbunarea."]]}, {"id": "r5", "t": "Runda 5 · Imagini", "a": 5337, "n": "Pe ecran erau 11 imagini-indiciu (cerc, stea, triunghi, cinci cercuri, pătrat…). Deschide momentul din video ca să le vezi.", "q": [[4005, "Grecii antici prindeau de statuile zeilor mici structuri de protecție, ca păsările să nu le murdărească. Se crede că au devenit prototipul „lor”. Ce sunt?", "Nimburile (aureolele)", "Plăci rotunde de metal peste capetele statuilor. Indiciu: cercul."], [4080, "Corpul ei e străbătut de tuburi care, din lipsă de sânge, se umplu cu apă sărată. Malaezienii cred că prezice tsunamiurile, agățându-se atunci strâns de stânci. Numiți-o în trei cuvinte.", "Steaua de mare", "Indiciu: steluța."], [4154, "Odinioară, la fabricarea unora dintre ele se făcea o cruce adâncă, încât să poată fi rupte în două sau patru bucăți. Ce sunt?", "Monedele", "Așa nu mai trebuia căutat rest. Indiciu: cercul."], [4234, "Filantropul Evangelos Zappas a donat sume importante ca să le facă posibile, în 1859, dar a murit înainte să le vadă succesul. Ce sunt?", "Jocurile Olimpice (moderne)", "Zappas a murit în 1865; Jocurile au fost reluate la Atena în 1896, și cu banii lui. Indiciu: cinci cercuri."], [4300, "La începutul secolului XX, Nathaniel Coxon, originar din niște insule, avea un magazin și le-a permis angajaților să-și modifice uniformele pentru confort vara. De aici o denumire. Care?", "Bermude (pantalonii bermude)", "Pantaloni scurți originari din Insulele Bermude."], [4376, "Una dintre cele mai vechi biserici din lume, din secolul IV; înăuntru poți coborî într-o mică grotă. Numiți orașul, de circa 25.000 de locuitori.", "Betleem", "Biserica Nașterii Domnului. Indiciu: steaua (Steaua din Betleem)."], [4447, "La începutul anilor 1980, profesorul Douglas Hofstadter îl folosea la curs pentru probleme de matematică. Creatorul lui nu l-a putut rezolva în prima lună. Numiți-l în câteva cuvinte.", "Cubul Rubik", "Ernő Rubik nu și-a putut rezolva singur puzzle-ul timp de o lună. Indiciu: pătratul."]]}, {"id": "r6", "t": "Runda 6 · Runda americană", "a": 5471, "n": "Organizatorii au spus că a fost cea mai grea rundă a serii.", "q": [[4604, "În Utah s-a deschis un Y în aer liber: vizitatorii aleg între salon, bancă, diligență în mișcare, gară și alte locații. Numiți Y printr-un cuvânt scurt.", "Tir (poligon de tragere)", "Răspuns dedus: cuvântul nu se aude în subtitrare, iar prezentatorul spune doar „activitate tipic americană, vă simțiți în Vestul Sălbatic”. Se potrivește cu North Springs Shooting Range (lângă Price, Utah), cu standuri de tragere în fațade de salon, bancă și altele. Verifică în video, la minutul răspunsurilor."], [4684, "Cele din fotografie au venit la un eveniment organizat de Roger Corman. În ce oraș s-a făcut fotografia?", "Los Angeles (se accepta și Hollywood)", "Era un casting de pisici negre pentru filmul de groază „Tales of Terror”."], [4741, "În anii 1980, mulți veneau la acvariul din Boston s-o vadă pe foca Hoover, considerată singurul mamifer în afară de om care putea „face asta”. Nici toți oamenii nu pot, de pildă bebelușii. Ce am înlocuit?", "Vorbi", "Foca imita vorbirea umană și știa zeci de cuvinte. Pe YouTube: „Hoover vocalize”."], [4822, "În 1981, Mitchell Rupe, de 125 kg, a jefuit o bancă din statul Washington și a ucis două angajate. Ani la rând, cu formule de fizică, a susținut că „asta” nu trebuie făcut, căci rezultatul ar fi prea neplăcut. Ce contesta?", "Spânzurarea", "Din cauza greutății, capul s-ar fi separat de corp. Judecătorul i-a acceptat argumentul; pedeapsa a fost comutată în închisoare pe viață."], [4896, "Un atelier din Colorado face chiuvete vintage din „boi” vechi. Din cuvânt lipsesc patru litere. Scrieți-l complet.", "Butoaie", "b(ut)o(a)i(e)."], [4966, "În 2022, Jason Kirk, antrenorul de baschet al unui liceu din Connecticut, și-a cerut scuze public după o „înfrângere” cu 92–4, a fost suspendat și a promis că se va corecta. Un cuvânt a fost înlocuit. Care e cel corect?", "Victorie", "Antrenorul echipei învinse a considerat un scor atât de zdrobitor nesportiv."], [5036, "O instalație artistică din Chicago e dedicată oamenilor care nu s-au mai întors din această țară în secolul XX. Numiți țara.", "Vietnam", "Replici ale celor ~58.000 de plăcuțe de identificare ale militarilor americani morți în război."]]}, {"id": "r7", "t": "Runda 7 · Photo Flash", "a": 6423, "n": "Circa 40 de secunde pe întrebare, fiecare pe baza unei fotografii de pe ecran.", "q": [[5645, "Fotografie din 1958, New Orleans, după un fenomen neobișnuit pentru acele locuri. Ce cercetează femeia cu lupa?", "Zăpada (fulgii de zăpadă)", "Femeile nu mai văzuseră zăpadă."], [5697, "În anii 1920, în Franța se țineau regulat banchete poreclite „fața lui”. Ce este el? (6 litere, nearticulat)", "Război", "Banchete pentru veteranii desfigurați din Primul Război Mondial: „fața războiului”."], [5753, "Fotografia din 1923 prezintă această activitate. Numiți-o în câteva cuvinte.", "Testarea vestei antiglonț", ""], [5795, "Așa a decis „el” să se îmbrace pentru o expoziție internațională la Londra, în 1936. Recunoașteți artistul.", "Salvador Dalí", "Costumul de scafandru; în timpul expoziției aproape s-a sufocat."], [5844, "Fotografie din 24 ianuarie 2020: construcția unuia dintre cele mai mari obiective din oraș, terminată în 10 zile. Numiți orașul.", "Wuhan", "Spitalul ridicat în timp record la începutul epidemiei de coronavirus."], [5898, "Așa arăta primul model, fabricat în 1964. Despre ce e vorba?", "Mouse-ul de calculator", "Conceput de Douglas Engelbart."], [5953, "Cei doi din imagine au făcut parte din echipa unui film. Răspundeți scurt: care film?", "Dune (Duna)", "Theo Green și Mark Mangini, ingineri de sunet, au înregistrat pașii pe nisip."]]}, {"id": "fin", "t": "Întrebarea finală", "a": 6531, "n": "4 puncte pentru răspuns corect, −4 pentru greșit; puteai să nu răspunzi.", "q": [[6123, "Autorii unei cărți englezești pentru copii s-au lenevit spre final și au scris pur și simplu că „ele” s-au dus la culcare. Care șase litere au fost înlocuite prin „ele”?", "U, V, W, X, Y, Z", "O carte-alfabet: celelalte litere aveau fiecare câte o acțiune."]]}], "slug": "quiz-167"}];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const yt=(u,s)=>esc(u+(u.includes('?')?'&':'?')+'t='+Math.floor(s)+'s');
+const mm=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtD=d=>{const p=String(d||'').split('-');return p.length===3?`${+p[2]} ${['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'][+p[1]-1]} ${p[0]}`:''};
+const pts=(r,i)=>r.p?r.p[i]:(r.id==='fin'?4:(i===3?2:1));
+let cur=null,st={},cards=[];
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+const save=()=>{try{localStorage.setItem(cur.key,JSON.stringify(st))}catch(e){}};
+const paint=c=>{const v=st[c.id];c.classList.toggle('k',v==='k');c.classList.toggle('n',v==='n');c.querySelector('.mk').setAttribute('aria-pressed',v==='k');c.querySelector('.mn').setAttribute('aria-pressed',v==='n')};
+const tally=()=>{let ok=0,seen=0,total=0;cards.forEach(c=>{const p=+c.dataset.p,v=st[c.id];total+=p;if(v){seen+=p;if(v==='k')ok+=p}});document.getElementById('sc').textContent=ok+' / '+seen;document.getElementById('sd').textContent=`puncte știute din cele verificate (maxim ${total})`;document.getElementById('br').style.width=(total?ok/total*100:0)+'%'};
+const open=(c,o)=>{c.classList.toggle('open',o);const b=c.querySelector('.rev');b.setAttribute('aria-expanded',o);b.textContent=o?'Ascunde răspunsul':'Arată răspunsul'};
+const render=qz=>{
+  cur=qz;st=load(qz.key);let n=0;
+  document.title=qz.title+' – întrebări și răspunsuri';
+  document.getElementById('eds').innerHTML=Q.length>1?Q.map(z=>`<a href="#${esc(z.slug)}"${z===qz?' aria-current="page"':''}>${esc(z.title.replace(/^.*?#/,'#'))}</a>`).join(''):'';
+  document.getElementById('qtitle').textContent=qz.title+', întrebări și răspunsuri';
+  const nq=qz.rounds.reduce((s,r)=>s+r.q.length,0);
+  document.getElementById('qsub').innerHTML=`Live din ${esc(fmtD(qz.date))}. ${nq} de întrebări în ${qz.rounds.filter(r=>r.id!=='fin').length} runde. Răspunsurile sunt ascunse: apasă pe întrebare ca să-l vezi, apoi notează dacă l-ai știut. <a href="${esc(qz.url)}">Video pe YouTube</a>`;
+  document.getElementById('nav').innerHTML=qz.rounds.map(r=>`<a href="#${esc(qz.slug)}-${esc(r.id)}">${esc(r.t.split(' · ')[0])}</a>`).join('');
+  document.getElementById('list').innerHTML=qz.rounds.map(r=>`<section id="${esc(qz.slug)}-${esc(r.id)}"><h2>${esc(r.t)}</h2><p class="rnote">${r.n?esc(r.n)+' ':''}${r.a?`<a href="${yt(qz.url,r.a)}">Răspunsurile rundei în video (${mm(r.a)})</a>`:''}</p>`+r.q.map((q,i)=>{n++;const id='q'+n,p=pts(r,i);return `<article class="q" id="${id}" data-p="${p}"><div class="qh"><span class="num">${r.id==='fin'?'Finala':'Întrebarea '+(i+1)}</span>${p>1?`<span class="pts">${p} puncte</span>`:''}${q[0]?`<a href="${yt(qz.url,q[0])}">în video la ${mm(q[0])}</a>`:''}</div><p class="qt">${esc(q[1])}</p><div class="row"><button class="rev" aria-expanded="false" aria-controls="${id}a">Arată răspunsul</button><span class="mark"><button class="mk" aria-pressed="false">Știam</button><button class="mn" aria-pressed="false">Nu știam</button></span></div><div class="ans" id="${id}a"><b>${esc(q[2])}</b>${q[3]?`<p>${esc(q[3])}</p>`:''}</div></article>`}).join('')+'</section>').join('');
+  cards=[...document.querySelectorAll('.q')];
+  cards.forEach(c=>{paint(c);
+    c.querySelector('.rev').addEventListener('click',()=>open(c,!c.classList.contains('open')));
+    c.querySelector('.mk').addEventListener('click',()=>{st[c.id]=st[c.id]==='k'?undefined:'k';save();paint(c);tally()});
+    c.querySelector('.mn').addEventListener('click',()=>{st[c.id]=st[c.id]==='n'?undefined:'n';save();paint(c);tally()});
+    c.querySelector('.qt').addEventListener('click',()=>open(c,true));
+  });
+  tally();
+};
+const route=()=>{const h=location.hash.slice(1);const qz=Q.find(z=>h===z.slug||h.startsWith(z.slug+'-'))||Q[0];if(!qz)return;const fresh=qz!==cur;if(fresh)render(qz);
+  const m=h.slice(qz.slug.length).match(/^-q(\d+)$/);
+  if(m){const c=document.getElementById('q'+m[1]);if(c){open(c,true);c.scrollIntoView({block:'start'});c.querySelector('.rev').focus({preventScroll:true})}}
+  else if(fresh){if(h&&h!==qz.slug){const el=document.getElementById(h);if(el)el.scrollIntoView()}else window.scrollTo(0,0)}};
+document.getElementById('showAll').addEventListener('click',()=>cards.forEach(c=>open(c,true)));
+document.getElementById('hideAll').addEventListener('click',()=>cards.forEach(c=>open(c,false)));
+document.getElementById('reset').addEventListener('click',()=>{st={};save();cards.forEach(paint);tally()});
+addEventListener('hashchange',route);
+if(Q.length)route();else document.getElementById('list').textContent='Încă nu există nicio ediție.';
+}
+</script>
+</body>
+</html>
