@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz-uri CMJI – întrebări și răspunsuri</title>
+<meta name="claude:search" content="Arhivă de fișe de studiu cu întrebările unor quiz-uri de cultură generală transmise live pe YouTube, câte una pentru fiecare ediție, grupate pe runde. Fiecare întrebare are răspunsul ascuns, pe care îl dezvălui cu un clic și apoi îl notezi ca știut sau nu, cu scor separat pe ediție. Arată ca un set de cartonașe de quiz cu bandă roșie.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vioi, de seară de quiz, dar curat ca o fișă de concurs
+   IDEA: teancul de cartonașe ale prezentatorului: întrebarea în față, răspunsul pe spate
+   PICTURE: lista de cartonașe însăși, cu scorul personal mare în banda de sus
+   COLOUR and TYPE: alb, bandă roșie de emisiune #c8102e, cerneală aproape neagră, verde-albastru #137a7f pentru „știam”; Archivo 800 + 400
+   LAYOUT: bandă roșie cu ediția și scorul, rând de ediții și runde, apoi cartonașe într-o coloană lizibilă */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141012);--ink:light-dark(#17121a,#f3eef0);--mut:light-dark(#5e5660,#b4aab0);--red:#c8102e;--card:light-dark(#ffffff,#1f191c);--line:light-dark(#e6e0e2,#3a3034);--ans:light-dark(#fff1f3,#2c1a1f);--ok:#137a7f;--no:light-dark(#8a8186,#8f858a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{background:var(--red);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(20px,3vw,32px)}
+.top .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.sub{margin:0;max-width:60ch;opacity:.92}
+.sub a{color:#fff}
+.eds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.eds a{font:600 14px/1 Archivo,sans-serif;color:#fff;text-decoration:none;padding:10px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);min-height:40px;display:inline-flex;align-items:center}
+.eds a.fv{border-color:#fff}
+.eds a[aria-current=page]{background:#fff;color:var(--red);border-color:#fff}
+.score{text-align:right}
+.score b{display:block;font-size:clamp(40px,7vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score span{font-size:14px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:10px;overflow:hidden;grid-column:1/-1}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:10px max(5vw,16px);max-width:900px;margin:0 auto}
+.scroll .up{flex:none;font:600 14px/1 Archivo,sans-serif;padding:12px 14px;border-radius:22px;min-height:44px;background:var(--red);border:1px solid var(--red);color:#fff;cursor:pointer}
+.scroll a,.tool{flex:none;font:600 14px/1 Archivo,sans-serif;padding:12px 14px;border-radius:22px;border:1px solid var(--line);text-decoration:none;background:var(--card);color:var(--ink);cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.scroll a:hover,.tool:hover{border-color:var(--red)}
+main{max-width:860px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+section{padding-top:28px}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:800}
+.rnote{color:var(--mut);margin:0 0 14px;font-size:15px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.q.k{border-color:var(--ok)}.q.n{opacity:.8}
+.qh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:6px}
+.num{font-weight:800;color:var(--red);font-size:16px}
+.pts{background:var(--red);color:#fff;border-radius:10px;padding:1px 8px;font-weight:600;font-size:13px;white-space:nowrap}
+.qh a{white-space:nowrap}
+.star{margin-left:auto;min-height:44px;min-width:44px;padding:0 10px;border:0;background:none;font-size:26px;line-height:1;color:var(--mut)}
+.star[aria-pressed=true]{color:#e0a100}
+.src{font-weight:600;color:var(--ink)}
+.fvview .mark,.fvview .bar,[hidden]{display:none!important}
+.syncp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0 0}
+.syncp p{margin:0 0 10px}.syncp ol{margin:0 0 12px;padding-left:22px}.syncp li{margin-bottom:6px}
+.syncp input{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.small{font-size:14px;color:var(--mut)}.err{color:var(--red);font-weight:600}
+#syncb.on{border-color:var(--ok);color:var(--ok)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--mut)}
+.qt{margin:0 0 12px;font-size:17px}
+.pic{display:block;margin:12px 0 0;max-width:640px}
+.pic[hidden]{display:none}
+.cap[aria-expanded=true]{border-color:var(--ink)}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,8,9,.92);display:flex;align-items:center;justify-content:center;padding:56px 12px 12px;cursor:zoom-out}
+.lb[hidden]{display:none!important}
+.lb img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+.lbx{position:fixed;top:10px;right:10px;width:48px;height:48px;padding:0;border-radius:24px;border:0;background:#fff;color:#17121a;font-size:28px;line-height:1;cursor:pointer}
+.pic img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,.scroll a:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.eds a:focus-visible,.sub a:focus-visible{outline-color:#fff}
+.rev{background:var(--red);border-color:var(--red);color:#fff}
+.q.open .rev{background:var(--card);color:var(--ink);border-color:var(--line)}
+.ans{display:none;margin:12px 0 0;background:var(--ans);border-radius:10px;padding:12px 14px}
+.q.open .ans{display:block;animation:in .25s ease}
+.ans b{font-size:18px;display:block}
+.ans p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.mark{display:none;gap:8px}.q.open .mark{display:flex}
+.mk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.mn[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.foot{color:var(--mut);font-size:14px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.q.open .ans{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.top .in{grid-template-columns:1fr}.score{text-align:left}}
+html{scroll-padding-top:72px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <div class="eds" id="eds" aria-label="Ediții"></div>
+    <h1 id="qtitle">Quiz, întrebări și răspunsuri</h1>
+    <p class="sub" id="qsub"></p>
+  </div>
+  <div class="score"><b id="sc">0 / 0</b><span id="sd">puncte știute din cele verificate</span></div>
+  <div class="bar"><i id="br"></i></div>
+</div></header>
+<nav aria-label="Runde"><div class="scroll" id="nav"></div></nav>
+<main>
+  <div class="tools">
+    <button class="tool" id="showAll">Arată toate răspunsurile</button>
+    <button class="tool" id="hideAll">Ascunde toate</button>
+    <button class="tool" id="reset">Resetează scorul ediției</button>
+    <button class="tool fvt" id="dl">Descarcă fișierul cu progresul</button>
+    <button class="tool fvt" id="ul">Încarcă un fișier cu progresul</button>
+    <input type="file" id="ulf" accept=".txt,text/plain" hidden>
+    <button class="tool" id="syncb" aria-expanded="false" aria-controls="syncp">⟳ Sincronizare</button>
+  </div>
+  <div class="syncp" id="syncp" hidden>
+    <div id="syncOff">
+      <p><b>Același progres pe telefon și pe calculator.</b> Scorurile și preferatele se salvează într-un gist secret din contul tău de GitHub. Pe fiecare dispozitiv conectat vezi același progres.</p>
+      <ol>
+        <li>Creează un token: <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Quiz%20CMJI" target="_blank" rel="noopener">deschide pagina de token nou pe GitHub</a>. Bifa „gist” e deja pusă; nu bifa nimic altceva. La „Expiration” alege „No expiration” sau o dată îndepărtată, apoi apasă „Generate token”.</li>
+        <li>Copiază tokenul (începe cu <code>ghp_</code>) și lipește-l mai jos. Pe fiecare dispozitiv o singură dată.</li>
+      </ol>
+      <div class="row"><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" aria-label="Token GitHub"><button class="rev" id="tokgo">Conectează</button></div>
+      <p class="small" id="tokmsg" role="status"></p>
+    </div>
+    <div id="syncOn" hidden>
+      <p id="syncst" role="status"></p>
+      <div class="row"><button id="syncnow">Sincronizează acum</button><button id="syncoff">Deconectează acest dispozitiv</button></div>
+      <p class="small" style="margin-top:10px">Tokenul e salvat doar în acest browser și e trimis doar către GitHub. Îl poți anula oricând din GitHub → Settings → Developer settings → Personal access tokens.</p>
+    </div>
+  </div>
+  <div id="list"></div>
+  <p class="foot">Extras din subtitrarea automată a transmisiunilor Clubului Moldovenesc de Jocuri Intelectuale. Întrebările sunt rezumate, iar numele proprii sunt corectate unde era clar ce se aude. De regulă, întrebarea 4 din fiecare rundă valorează 2 puncte, iar finala 4 (răspunsul greșit scade 4). Rundele cu imagini se urmăresc mai bine în video, la minutul indicat.</p>
+</main>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Captură mărită"><button class="lbx" id="lbx" aria-label="Închide">×</button><img id="lbi" alt="Captură din video, mărită"></div>
+<script>
+{
+const Q=/*DATA*/[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const yt=(u,s)=>esc(u+(u.includes('?')?'&':'?')+'t='+Math.floor(s)+'s');
+const mm=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtD=d=>{const p=String(d||'').split('-');return p.length===3?`${+p[2]} ${['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'][+p[1]-1]} ${p[0]}`:''};
+const pts=(r,i)=>r.p?r.p[i]:(r.id==='fin'?4:(i===3?2:1));
+let cur=null,st={},cards=[];
+const FK='cmji-preferate';
+let fav=(()=>{try{return JSON.parse(localStorage.getItem(FK))||{}}catch(e){return {}}})();
+const saveFav=()=>{try{localStorage.setItem(FK,JSON.stringify(fav))}catch(e){}};
+const nFav=()=>Object.keys(fav).length;
+const starBtn=k=>`<button class="star" data-fk="${esc(k)}" aria-pressed="${!!fav[k]}" aria-label="${fav[k]?'Scoate din preferate':'Adaugă la preferate'}" title="Întrebare preferată">${fav[k]?'★':'☆'}</button>`;
+const card=(id,head,k,t,qt,a,nt,img)=>`<article class="q" id="${id}" data-fk="${esc(k)}"><div class="qh">${head}${starBtn(k)}</div><p class="qt">${esc(qt)}</p><div class="row"><button class="rev" aria-expanded="false" aria-controls="${id}a">Arată răspunsul</button>${img?`<button class="cap" aria-expanded="false" aria-controls="${id}c">Arată captura</button>`:''}<span class="mark"><button class="mk" aria-pressed="false">Știam</button><button class="mn" aria-pressed="false">Nu știam</button></span></div>${img?`<a class="pic" id="${id}c" hidden href="${esc(img)}" title="Mărește captura"><img data-src="${esc(img)}" width="960" height="540" alt="Captură din video cu slide-ul întrebării"></a>`:''}<div class="ans" id="${id}a"><b>${esc(a)}</b>${nt?`<p>${esc(nt)}</p>`:''}</div></article>`;
+const edsBar=sel=>{document.getElementById('eds').innerHTML=`<a class="fv" href="#preferate"${sel==='fav'?' aria-current="page"':''}>★ Preferate (${nFav()})</a>`+Q.map(z=>`<a href="#${esc(z.slug)}"${z===sel?' aria-current="page"':''}>${esc(z.title.replace(/^.*?#/,'#'))}</a>`).join('')};
+const toggleFav=(b,data)=>{const k=b.dataset.fk;if(fav[k])delete fav[k];else fav[k]=data();saveFav();stamp('f|'+k);document.querySelectorAll('.star').forEach(x=>{if(x.dataset.fk===k){x.setAttribute('aria-pressed',!!fav[k]);x.textContent=fav[k]?'★':'☆';x.setAttribute('aria-label',fav[k]?'Scoate din preferate':'Adaugă la preferate')}});edsBar(cur===null?'fav':cur)};
+const TK='cmji-ts',SK='cmji-sync',GF='quiz-cmji-progres.json';
+let ts=(()=>{try{return JSON.parse(localStorage.getItem(TK))||{}}catch(e){return {}}})();
+const saveTs=()=>{try{localStorage.setItem(TK,JSON.stringify(ts))}catch(e){}};
+let sc=(()=>{try{return JSON.parse(localStorage.getItem(SK))||null}catch(e){return null}})();
+const saveSc=()=>{try{sc?localStorage.setItem(SK,JSON.stringify(sc)):localStorage.removeItem(SK)}catch(e){}};
+let timer=null,busy=false,again=false;
+const stamp=k=>{ts[k]=Date.now();saveTs();queue()};
+const queue=()=>{if(!sc)return;clearTimeout(timer);timer=setTimeout(sync,1200);setStat('Se salvează…')};
+const localE=()=>{const E={};
+  for(const k in fav)E['f|'+k]={v:fav[k],t:ts['f|'+k]||1};
+  Q.forEach(z=>{const o=(cur&&z.key===cur.key)?st:load(z.key);for(const q in o)if(o[q])E['s|'+z.key+'|'+q]={v:o[q],t:ts['s|'+z.key+'|'+q]||1}});
+  for(const k in ts)if(!E[k])E[k]={v:null,t:ts[k]};
+  return E};
+const mergeE=(A,B)=>{const M={};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k],b=B[k];M[k]=!a?b:!b?a:(b.t>a.t?b:a)}return M};
+const applyE=E=>{let ch=0;const L=localE(),byQ={};
+  for(const k in E){const r=E[k],l=L[k];if(!r)continue;if(l&&l.t>=r.t)continue;
+    const same=JSON.stringify(l?l.v:null)===JSON.stringify(r.v);ts[k]=r.t;if(same)continue;ch++;
+    if(k.startsWith('f|')){const fk=k.slice(2);if(r.v)fav[fk]=r.v;else delete fav[fk]}
+    else{const i=k.lastIndexOf('|'),qk=k.slice(2,i),q=k.slice(i+1);const o=byQ[qk]||(byQ[qk]=(cur&&qk===cur.key)?st:load(qk));if(r.v)o[q]=r.v;else delete o[q]}}
+  saveTs();saveFav();for(const qk in byQ)try{localStorage.setItem(qk,JSON.stringify(byQ[qk]))}catch(e){}
+  return ch};
+const gh=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+sc.token,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const findGist=async()=>{for(let p=1;p<=5;p++){const l=await gh('/gists?per_page=100&page='+p);const g=l.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(l.length<100)break}
+  const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Progres Quiz CMJI (sincronizare automată)',public:false,files:{[GF]:{content:JSON.stringify({v:1,E:{}})}}})});return g.id};
+const hhmm=()=>new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+const setStat=(m,bad)=>{const e=document.getElementById('syncst');e.textContent=m;e.className=bad?'err':'';const b=document.getElementById('syncb');b.classList.toggle('on',!!sc&&!bad);b.textContent=sc?(bad?'⟳ Sincronizare: eroare':'⟳ Sincronizat'):'⟳ Sincronizare'};
+const showSync=()=>{document.getElementById('syncOff').hidden=!!sc;document.getElementById('syncOn').hidden=!sc;if(!sc)setStat('')};
+const sync=async()=>{if(!sc)return 'off';if(busy){again=true;return 'busy'}busy=true;let res='ok';
+  try{if(!sc.gist){sc.gist=await findGist();saveSc()}
+    let g;try{g=await gh('/gists/'+sc.gist)}catch(e){if(e!==404)throw e;sc.gist=await findGist();saveSc();g=await gh('/gists/'+sc.gist)}
+    const f=g.files&&g.files[GF];let R={};
+    if(f){const txt=f.truncated?await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text()):f.content;try{R=JSON.parse(txt).E||{}}catch(e){}}
+    const M=mergeE(R,localE()),ch=applyE(M);
+    const diff=Object.keys(M).length!==Object.keys(R).length||Object.keys(M).some(k=>!R[k]||R[k].t!==M[k].t);
+    if(diff)await gh('/gists/'+sc.gist,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify({v:1,E:M})}}})});
+    setStat('Progres sincronizat la '+hhmm()+'.');if(ch)refresh();
+  }catch(e){res=e;setStat(e===401||e===403?'GitHub a refuzat tokenul (expirat, anulat sau fără bifa „gist”). Deconectează și pune unul nou.':'Nu am putut sincroniza acum (poate nu e internet). Progresul rămâne salvat aici și se trimite la următoarea modificare.',true)}
+  finally{busy=false;if(again){again=false;setTimeout(sync,0)}}
+  return res};
+const refresh=()=>{if(cur===null){if(location.hash==='#preferate')renderFav(true);return}
+  cards.forEach(c=>{paint(c);const b=c.querySelector('.star'),k=b.dataset.fk;b.setAttribute('aria-pressed',!!fav[k]);b.textContent=fav[k]?'★':'☆'});tally();edsBar(cur)};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+const save=()=>{try{localStorage.setItem(cur.key,JSON.stringify(st))}catch(e){}};
+const paint=c=>{const v=st[c.id];c.classList.toggle('k',v==='k');c.classList.toggle('n',v==='n');c.querySelector('.mk').setAttribute('aria-pressed',v==='k');c.querySelector('.mn').setAttribute('aria-pressed',v==='n')};
+const tally=()=>{let ok=0,seen=0,total=0;cards.forEach(c=>{const p=+c.dataset.p,v=st[c.id];total+=p;if(v){seen+=p;if(v==='k')ok+=p}});document.getElementById('sc').textContent=ok+' / '+seen;document.getElementById('sd').textContent=`puncte știute din cele verificate (maxim ${total})`;document.getElementById('br').style.width=(total?ok/total*100:0)+'%'};
+const open=(c,o)=>{c.classList.toggle('open',o);const b=c.querySelector('.rev');b.setAttribute('aria-expanded',o);b.textContent=o?'Ascunde răspunsul':'Arată răspunsul'};
+const render=qz=>{
+  cur=qz;st=load(qz.key);let n=0;document.body.classList.remove('fvview');setTools(false);
+  document.title=qz.title+' – întrebări și răspunsuri';
+  edsBar(qz);
+  document.getElementById('qtitle').textContent=qz.title+', întrebări și răspunsuri';
+  const nq=qz.rounds.reduce((s,r)=>s+r.q.length,0);
+  document.getElementById('qsub').innerHTML=`Live din ${esc(fmtD(qz.date))}. ${nq} de întrebări în ${qz.rounds.filter(r=>r.id!=='fin').length} runde. Răspunsurile sunt ascunse: apasă „Arată răspunsul” ca să-l vezi, apoi notează dacă l-ai știut. „Arată captura” afișează slide-ul din video. Steluța ☆ pune întrebarea la Preferate. <a href="${esc(qz.url)}">Video pe YouTube</a>`;
+  document.getElementById('nav').innerHTML='<button class="up" type="button" aria-label="Înapoi sus în pagină">↑ Sus</button>'+qz.rounds.map(r=>`<a href="#${esc(qz.slug)}-${esc(r.id)}">${esc(r.t.split(' · ')[0])}</a>`).join('');
+  document.getElementById('list').innerHTML=qz.rounds.map(r=>`<section id="${esc(qz.slug)}-${esc(r.id)}"><h2>${esc(r.t)}</h2><p class="rnote">${r.n?esc(r.n)+' ':''}${r.a?`<a href="${yt(qz.url,r.a)}">Răspunsurile rundei în video (${mm(r.a)})</a>`:''}</p>`+r.q.map((q,i)=>{n++;const id='q'+n,p=pts(r,i);return card(id,`<span class="num">${r.id==='fin'?'Finala':'Întrebarea '+(i+1)}</span>${p>1?`<span class="pts">${p} puncte</span>`:''}${q[0]?`<a href="${yt(qz.url,q[0])}">în video la ${mm(q[0])}</a>`:''}`,qz.slug+'|'+id,0,q[1],q[2],q[3],q[4]).replace('<article class="q"',`<article class="q" data-p="${p}"`)}).join('')+'</section>').join('');
+  cards=[...document.querySelectorAll('.q')];
+  cards.forEach(c=>{paint(c);
+    c.querySelector('.rev').addEventListener('click',()=>open(c,!c.classList.contains('open')));
+    c.querySelector('.mk').addEventListener('click',()=>{st[c.id]=st[c.id]==='k'?undefined:'k';save();stamp('s|'+cur.key+'|'+c.id);paint(c);tally()});
+    c.querySelector('.mn').addEventListener('click',()=>{st[c.id]=st[c.id]==='n'?undefined:'n';save();stamp('s|'+cur.key+'|'+c.id);paint(c);tally()});
+  });
+  let m=0;qz.rounds.forEach(r=>r.q.forEach((q,i)=>{m++;const c=document.getElementById('q'+m);c.querySelector('.star').addEventListener('click',e=>toggleFav(e.currentTarget,()=>({e:qz.title,s:qz.slug,id:'q'+m,l:r.id==='fin'?'Finala':r.t.split(' · ')[0]+', întrebarea '+(i+1),q:q[1],a:q[2],n:q[3]||'',u:q[0]?yt(qz.url,q[0]).replace(/&amp;/g,'&'):'',i:q[4]||'',d:new Date().toISOString().slice(0,10)})))}));
+  tally();
+};
+const setTools=f=>{['showAll','hideAll'].forEach(i=>document.getElementById(i).hidden=false);document.getElementById('reset').hidden=f;document.querySelectorAll('.fvt').forEach(b=>b.hidden=!f)};
+const renderFav=keep=>{
+  cur=null;document.body.classList.add('fvview');setTools(true);edsBar('fav');
+  const items=Object.entries(fav).sort((a,b)=>(b[1].s||'').localeCompare(a[1].s||'',undefined,{numeric:true})||(a[1].id||'').localeCompare(b[1].id||'',undefined,{numeric:true}));
+  document.title='Întrebări preferate – Quiz-uri CMJI';
+  document.getElementById('qtitle').textContent='Întrebări preferate';
+  document.getElementById('qsub').textContent='Întrebările marcate cu steluță, din toate quiz-urile. Lista se păstrează în acest browser. Cu ⟳ Sincronizare o ai pe toate dispozitivele; poți și descărca un fișier cu tot progresul, ca rezervă.';
+  document.getElementById('sc').textContent=items.length;document.getElementById('sd').textContent=items.length===1?'întrebare preferată':'întrebări preferate';document.getElementById('br').style.width='0';
+  document.getElementById('nav').innerHTML='<button class="up" type="button" aria-label="Înapoi sus în pagină">↑ Sus</button>'+[...new Set(items.map(([,v])=>v.s))].map(s=>{const z=Q.find(z=>z.slug===s);return `<a href="#${esc(s)}">${esc(z?z.title.replace(/^.*?#/,'#'):s)}</a>`}).join('');
+  document.getElementById('list').innerHTML=items.length?items.map(([k,v],i)=>card('f'+(i+1),`<span class="num">${esc(v.e)}</span><span class="src">${esc(v.l)}</span>${v.u?`<a href="${esc(v.u)}">în video</a>`:''}`,k,0,v.q,v.a,v.n,v.i)).join(''):'<p class="empty">Încă nu ai nicio întrebare preferată. Apasă steluța ☆ de lângă o întrebare ca s-o adaugi aici.</p>';
+  cards=[...document.querySelectorAll('.q')];
+  cards.forEach(c=>{c.querySelector('.rev').addEventListener('click',()=>open(c,!c.classList.contains('open')));c.querySelector('.star').addEventListener('click',e=>{toggleFav(e.currentTarget);renderFav(true)})});
+  if(!keep)window.scrollTo(0,0);
+};
+const SEP='--- date pentru încărcare (nu modifica) ---';
+const download=()=>{const items=Object.values(fav);const E=localE();const ns=Object.keys(E).filter(k=>k.startsWith('s|')&&E[k].v).length;
+  const txt=`Progres Quiz-uri CMJI\nSalvat la ${new Date().toLocaleDateString('ro-RO')}: ${items.length} întrebări preferate, ${ns} întrebări bifate „Știam” / „Nu știam”.\n\nÎNTREBĂRI PREFERATE\n\n`+items.map((v,i)=>`${i+1}. [${v.e} · ${v.l}]\n${v.q}\nRăspuns: ${v.a}${v.n?'\n('+v.n+')':''}${v.u?'\nVideo: '+v.u:''}`).join('\n\n')+`\n\n${SEP}\n${JSON.stringify({v:1,E})}\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='progres-quiz-cmji.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const upload=f=>{f.text().then(t=>{const i=t.indexOf(SEP);if(i<0)throw 0;const d=JSON.parse(t.slice(i+SEP.length).trim());let n=0;
+  if(d&&d.E){n=applyE(mergeE(d.E,localE()))}
+  else{for(const k in d){if(d[k]&&d[k].q&&!fav[k]){fav[k]=d[k];ts['f|'+k]=Date.now();n++}}saveTs();saveFav()}
+  queue();if(cur===null)renderFav(true);else refresh();alert(n?`Am adăugat ${n} elemente din fișier.`:'Tot ce era în fișier exista deja aici.')}).catch(()=>alert('Fișierul nu pare descărcat de pe această pagină.'))};
+const route=()=>{const h=location.hash.slice(1);if(h==='preferate'){renderFav();return}const qz=Q.find(z=>h===z.slug||h.startsWith(z.slug+'-'))||Q[0];if(!qz)return;const fresh=qz!==cur;if(fresh)render(qz);
+  const m=h.slice(qz.slug.length).match(/^-q(\d+)$/);
+  if(m){const c=document.getElementById('q'+m[1]);if(c){open(c,true);c.scrollIntoView({block:'start'});c.querySelector('.rev').focus({preventScroll:true})}}
+  else if(fresh){if(h&&h!==qz.slug){const el=document.getElementById(h);if(el)el.scrollIntoView()}else window.scrollTo(0,0)}};
+document.getElementById('showAll').addEventListener('click',()=>cards.forEach(c=>open(c,true)));
+document.getElementById('hideAll').addEventListener('click',()=>cards.forEach(c=>open(c,false)));
+document.getElementById('reset').addEventListener('click',()=>{const t=Date.now();for(const q in st)ts['s|'+cur.key+'|'+q]=t;saveTs();st={};save();queue();cards.forEach(paint);tally()});
+document.getElementById('dl').addEventListener('click',download);
+document.getElementById('syncb').addEventListener('click',()=>{const p=document.getElementById('syncp'),o=p.hidden;p.hidden=!o;document.getElementById('syncb').setAttribute('aria-expanded',o);showSync()});
+document.getElementById('tokgo').addEventListener('click',async()=>{const v=document.getElementById('tok').value.trim(),m=document.getElementById('tokmsg');if(!v){m.textContent='Lipește întâi tokenul.';return}
+  sc={token:v,gist:null};saveSc();m.textContent='Mă conectez…';const r=await sync();
+  if(r==='ok'){document.getElementById('tok').value='';m.textContent='';showSync()}
+  else{sc=null;saveSc();setStat('');m.textContent=r===401||r===403?'GitHub a refuzat tokenul. Verifică să fie copiat complet și să aibă bifa „gist”.':'Nu m-am putut conecta la GitHub. Verifică internetul și încearcă din nou.'}});
+document.getElementById('syncnow').addEventListener('click',()=>sync());
+document.getElementById('syncoff').addEventListener('click',()=>{sc=null;saveSc();showSync()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+document.getElementById('ul').addEventListener('click',()=>document.getElementById('ulf').click());
+document.getElementById('ulf').addEventListener('change',e=>{if(e.target.files[0])upload(e.target.files[0]);e.target.value=''});
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi');let lbOpen=false,lbFrom=null;
+const lbShow=(src,from)=>{lbi.src=src;lb.hidden=false;lbOpen=true;lbFrom=from;document.body.style.overflow='hidden';history.pushState({lb:1},'');document.getElementById('lbx').focus()};
+const lbHide=back=>{if(!lbOpen)return;lbOpen=false;lb.hidden=true;lbi.removeAttribute('src');document.body.style.overflow='';if(lbFrom)lbFrom.focus({preventScroll:true});if(back&&history.state&&history.state.lb)history.back()};
+document.addEventListener('click',e=>{const cb=e.target.closest('.cap');if(cb){const pc=document.getElementById(cb.getAttribute('aria-controls')),o=pc.hidden;if(o){const im=pc.querySelector('img');if(!im.src)im.src=im.dataset.src}pc.hidden=!o;cb.setAttribute('aria-expanded',o);cb.textContent=o?'Ascunde captura':'Arată captura';return}const a=e.target.closest('.pic');if(a){e.preventDefault();lbShow(a.getAttribute('href'),a)}});
+lb.addEventListener('click',()=>lbHide(true));
+addEventListener('keydown',e=>{if(e.key==='Escape')lbHide(true)});
+addEventListener('popstate',()=>lbHide(false));
+const goTop=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const h=document.getElementById('qtitle');h.setAttribute('tabindex','-1');h.focus({preventScroll:true})};
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('.up'))goTop()});
+addEventListener('hashchange',route);
+if(Q.length){route();if(sc){showSync();sync()}}else document.getElementById('list').textContent='Încă nu există nicio ediție.';
+}
+</script>
+</body>
+</html>
