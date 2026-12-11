@@ -51,6 +51,11 @@ h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:800}
 .star[aria-pressed=true]{color:#e0a100}
 .src{font-weight:600;color:var(--ink)}
 .fvview .mark,.fvview .bar,[hidden]{display:none!important}
+.syncp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0 0}
+.syncp p{margin:0 0 10px}.syncp ol{margin:0 0 12px;padding-left:22px}.syncp li{margin-bottom:6px}
+.syncp input{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.small{font-size:14px;color:var(--mut)}.err{color:var(--red);font-weight:600}
+#syncb.on{border-color:var(--ok);color:var(--ok)}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--mut)}
 .qt{margin:0 0 12px;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -89,9 +94,26 @@ html{scroll-padding-top:72px}
     <button class="tool" id="showAll">Arată toate răspunsurile</button>
     <button class="tool" id="hideAll">Ascunde toate</button>
     <button class="tool" id="reset">Resetează scorul ediției</button>
-    <button class="tool fvt" id="dl">Descarcă fișierul cu preferate</button>
-    <button class="tool fvt" id="ul">Încarcă un fișier cu preferate</button>
+    <button class="tool fvt" id="dl">Descarcă fișierul cu progresul</button>
+    <button class="tool fvt" id="ul">Încarcă un fișier cu progresul</button>
     <input type="file" id="ulf" accept=".txt,text/plain" hidden>
+    <button class="tool" id="syncb" aria-expanded="false" aria-controls="syncp">⟳ Sincronizare</button>
+  </div>
+  <div class="syncp" id="syncp" hidden>
+    <div id="syncOff">
+      <p><b>Același progres pe telefon și pe calculator.</b> Scorurile și preferatele se salvează într-un gist secret din contul tău de GitHub. Pe fiecare dispozitiv conectat vezi același progres.</p>
+      <ol>
+        <li>Creează un token: <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Quiz%20CMJI" target="_blank" rel="noopener">deschide pagina de token nou pe GitHub</a>. Bifa „gist” e deja pusă; nu bifa nimic altceva. La „Expiration” alege „No expiration” sau o dată îndepărtată, apoi apasă „Generate token”.</li>
+        <li>Copiază tokenul (începe cu <code>ghp_</code>) și lipește-l mai jos. Pe fiecare dispozitiv o singură dată.</li>
+      </ol>
+      <div class="row"><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" aria-label="Token GitHub"><button class="rev" id="tokgo">Conectează</button></div>
+      <p class="small" id="tokmsg" role="status"></p>
+    </div>
+    <div id="syncOn" hidden>
+      <p id="syncst" role="status"></p>
+      <div class="row"><button id="syncnow">Sincronizează acum</button><button id="syncoff">Deconectează acest dispozitiv</button></div>
+      <p class="small" style="margin-top:10px">Tokenul e salvat doar în acest browser și e trimis doar către GitHub. Îl poți anula oricând din GitHub → Settings → Developer settings → Personal access tokens.</p>
+    </div>
   </div>
   <div id="list"></div>
   <p class="foot">Extras din subtitrarea automată a transmisiunilor Clubului Moldovenesc de Jocuri Intelectuale. Întrebările sunt rezumate, iar numele proprii sunt corectate unde era clar ce se aude. De regulă, întrebarea 4 din fiecare rundă valorează 2 puncte, iar finala 4 (răspunsul greșit scade 4). Rundele cu imagini se urmăresc mai bine în video, la minutul indicat.</p>
@@ -112,7 +134,48 @@ const nFav=()=>Object.keys(fav).length;
 const starBtn=k=>`<button class="star" data-fk="${esc(k)}" aria-pressed="${!!fav[k]}" aria-label="${fav[k]?'Scoate din preferate':'Adaugă la preferate'}" title="Întrebare preferată">${fav[k]?'★':'☆'}</button>`;
 const card=(id,head,k,t,qt,a,nt)=>`<article class="q" id="${id}" data-fk="${esc(k)}"><div class="qh">${head}${starBtn(k)}</div><p class="qt">${esc(qt)}</p><div class="row"><button class="rev" aria-expanded="false" aria-controls="${id}a">Arată răspunsul</button><span class="mark"><button class="mk" aria-pressed="false">Știam</button><button class="mn" aria-pressed="false">Nu știam</button></span></div><div class="ans" id="${id}a"><b>${esc(a)}</b>${nt?`<p>${esc(nt)}</p>`:''}</div></article>`;
 const edsBar=sel=>{document.getElementById('eds').innerHTML=Q.map(z=>`<a href="#${esc(z.slug)}"${z===sel?' aria-current="page"':''}>${esc(z.title.replace(/^.*?#/,'#'))}</a>`).join('')+`<a class="fv" href="#preferate"${sel==='fav'?' aria-current="page"':''}>★ Preferate (${nFav()})</a>`};
-const toggleFav=(b,data)=>{const k=b.dataset.fk;if(fav[k])delete fav[k];else fav[k]=data();saveFav();document.querySelectorAll('.star').forEach(x=>{if(x.dataset.fk===k){x.setAttribute('aria-pressed',!!fav[k]);x.textContent=fav[k]?'★':'☆';x.setAttribute('aria-label',fav[k]?'Scoate din preferate':'Adaugă la preferate')}});edsBar(cur===null?'fav':cur)};
+const toggleFav=(b,data)=>{const k=b.dataset.fk;if(fav[k])delete fav[k];else fav[k]=data();saveFav();stamp('f|'+k);document.querySelectorAll('.star').forEach(x=>{if(x.dataset.fk===k){x.setAttribute('aria-pressed',!!fav[k]);x.textContent=fav[k]?'★':'☆';x.setAttribute('aria-label',fav[k]?'Scoate din preferate':'Adaugă la preferate')}});edsBar(cur===null?'fav':cur)};
+const TK='cmji-ts',SK='cmji-sync',GF='quiz-cmji-progres.json';
+let ts=(()=>{try{return JSON.parse(localStorage.getItem(TK))||{}}catch(e){return {}}})();
+const saveTs=()=>{try{localStorage.setItem(TK,JSON.stringify(ts))}catch(e){}};
+let sc=(()=>{try{return JSON.parse(localStorage.getItem(SK))||null}catch(e){return null}})();
+const saveSc=()=>{try{sc?localStorage.setItem(SK,JSON.stringify(sc)):localStorage.removeItem(SK)}catch(e){}};
+let timer=null,busy=false,again=false;
+const stamp=k=>{ts[k]=Date.now();saveTs();queue()};
+const queue=()=>{if(!sc)return;clearTimeout(timer);timer=setTimeout(sync,1200);setStat('Se salvează…')};
+const localE=()=>{const E={};
+  for(const k in fav)E['f|'+k]={v:fav[k],t:ts['f|'+k]||1};
+  Q.forEach(z=>{const o=(cur&&z.key===cur.key)?st:load(z.key);for(const q in o)if(o[q])E['s|'+z.key+'|'+q]={v:o[q],t:ts['s|'+z.key+'|'+q]||1}});
+  for(const k in ts)if(!E[k])E[k]={v:null,t:ts[k]};
+  return E};
+const mergeE=(A,B)=>{const M={};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k],b=B[k];M[k]=!a?b:!b?a:(b.t>a.t?b:a)}return M};
+const applyE=E=>{let ch=0;const L=localE(),byQ={};
+  for(const k in E){const r=E[k],l=L[k];if(!r)continue;if(l&&l.t>=r.t)continue;
+    const same=JSON.stringify(l?l.v:null)===JSON.stringify(r.v);ts[k]=r.t;if(same)continue;ch++;
+    if(k.startsWith('f|')){const fk=k.slice(2);if(r.v)fav[fk]=r.v;else delete fav[fk]}
+    else{const i=k.lastIndexOf('|'),qk=k.slice(2,i),q=k.slice(i+1);const o=byQ[qk]||(byQ[qk]=(cur&&qk===cur.key)?st:load(qk));if(r.v)o[q]=r.v;else delete o[q]}}
+  saveTs();saveFav();for(const qk in byQ)try{localStorage.setItem(qk,JSON.stringify(byQ[qk]))}catch(e){}
+  return ch};
+const gh=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+sc.token,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const findGist=async()=>{for(let p=1;p<=5;p++){const l=await gh('/gists?per_page=100&page='+p);const g=l.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(l.length<100)break}
+  const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Progres Quiz CMJI (sincronizare automată)',public:false,files:{[GF]:{content:JSON.stringify({v:1,E:{}})}}})});return g.id};
+const hhmm=()=>new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+const setStat=(m,bad)=>{const e=document.getElementById('syncst');e.textContent=m;e.className=bad?'err':'';const b=document.getElementById('syncb');b.classList.toggle('on',!!sc&&!bad);b.textContent=sc?(bad?'⟳ Sincronizare: eroare':'⟳ Sincronizat'):'⟳ Sincronizare'};
+const showSync=()=>{document.getElementById('syncOff').hidden=!!sc;document.getElementById('syncOn').hidden=!sc;if(!sc)setStat('')};
+const sync=async()=>{if(!sc)return 'off';if(busy){again=true;return 'busy'}busy=true;let res='ok';
+  try{if(!sc.gist){sc.gist=await findGist();saveSc()}
+    let g;try{g=await gh('/gists/'+sc.gist)}catch(e){if(e!==404)throw e;sc.gist=await findGist();saveSc();g=await gh('/gists/'+sc.gist)}
+    const f=g.files&&g.files[GF];let R={};
+    if(f){const txt=f.truncated?await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text()):f.content;try{R=JSON.parse(txt).E||{}}catch(e){}}
+    const M=mergeE(R,localE()),ch=applyE(M);
+    const diff=Object.keys(M).length!==Object.keys(R).length||Object.keys(M).some(k=>!R[k]||R[k].t!==M[k].t);
+    if(diff)await gh('/gists/'+sc.gist,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify({v:1,E:M})}}})});
+    setStat('Progres sincronizat la '+hhmm()+'.');if(ch)refresh();
+  }catch(e){res=e;setStat(e===401||e===403?'GitHub a refuzat tokenul (expirat, anulat sau fără bifa „gist”). Deconectează și pune unul nou.':'Nu am putut sincroniza acum (poate nu e internet). Progresul rămâne salvat aici și se trimite la următoarea modificare.',true)}
+  finally{busy=false;if(again){again=false;setTimeout(sync,0)}}
+  return res};
+const refresh=()=>{if(cur===null){if(location.hash==='#preferate')renderFav(true);return}
+  cards.forEach(c=>{paint(c);const b=c.querySelector('.star'),k=b.dataset.fk;b.setAttribute('aria-pressed',!!fav[k]);b.textContent=fav[k]?'★':'☆'});tally();edsBar(cur)};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(cur.key,JSON.stringify(st))}catch(e){}};
 const paint=c=>{const v=st[c.id];c.classList.toggle('k',v==='k');c.classList.toggle('n',v==='n');c.querySelector('.mk').setAttribute('aria-pressed',v==='k');c.querySelector('.mn').setAttribute('aria-pressed',v==='n')};
@@ -130,42 +193,55 @@ const render=qz=>{
   cards=[...document.querySelectorAll('.q')];
   cards.forEach(c=>{paint(c);
     c.querySelector('.rev').addEventListener('click',()=>open(c,!c.classList.contains('open')));
-    c.querySelector('.mk').addEventListener('click',()=>{st[c.id]=st[c.id]==='k'?undefined:'k';save();paint(c);tally()});
-    c.querySelector('.mn').addEventListener('click',()=>{st[c.id]=st[c.id]==='n'?undefined:'n';save();paint(c);tally()});
+    c.querySelector('.mk').addEventListener('click',()=>{st[c.id]=st[c.id]==='k'?undefined:'k';save();stamp('s|'+cur.key+'|'+c.id);paint(c);tally()});
+    c.querySelector('.mn').addEventListener('click',()=>{st[c.id]=st[c.id]==='n'?undefined:'n';save();stamp('s|'+cur.key+'|'+c.id);paint(c);tally()});
     c.querySelector('.qt').addEventListener('click',()=>open(c,true));
   });
   let m=0;qz.rounds.forEach(r=>r.q.forEach((q,i)=>{m++;const c=document.getElementById('q'+m);c.querySelector('.star').addEventListener('click',e=>toggleFav(e.currentTarget,()=>({e:qz.title,s:qz.slug,id:'q'+m,l:r.id==='fin'?'Finala':r.t.split(' · ')[0]+', întrebarea '+(i+1),q:q[1],a:q[2],n:q[3]||'',u:q[0]?yt(qz.url,q[0]).replace(/&amp;/g,'&'):'',d:new Date().toISOString().slice(0,10)})))}));
   tally();
 };
 const setTools=f=>{['showAll','hideAll'].forEach(i=>document.getElementById(i).hidden=false);document.getElementById('reset').hidden=f;document.querySelectorAll('.fvt').forEach(b=>b.hidden=!f)};
-const renderFav=()=>{
+const renderFav=keep=>{
   cur=null;document.body.classList.add('fvview');setTools(true);edsBar('fav');
   const items=Object.entries(fav).sort((a,b)=>(b[1].s||'').localeCompare(a[1].s||'',undefined,{numeric:true})||(a[1].id||'').localeCompare(b[1].id||'',undefined,{numeric:true}));
   document.title='Întrebări preferate – Quiz-uri CMJI';
   document.getElementById('qtitle').textContent='Întrebări preferate';
-  document.getElementById('qsub').textContent='Întrebările marcate cu steluță, din toate quiz-urile. Lista se păstrează în acest browser; descarc-o ca fișier ca s-o ai și pe alt dispozitiv sau ca s-o păstrezi.';
+  document.getElementById('qsub').textContent='Întrebările marcate cu steluță, din toate quiz-urile. Lista se păstrează în acest browser. Cu ⟳ Sincronizare o ai pe toate dispozitivele; poți și descărca un fișier cu tot progresul, ca rezervă.';
   document.getElementById('sc').textContent=items.length;document.getElementById('sd').textContent=items.length===1?'întrebare preferată':'întrebări preferate';document.getElementById('br').style.width='0';
   document.getElementById('nav').innerHTML=[...new Set(items.map(([,v])=>v.s))].map(s=>{const z=Q.find(z=>z.slug===s);return `<a href="#${esc(s)}">${esc(z?z.title.replace(/^.*?#/,'#'):s)}</a>`}).join('');
   document.getElementById('list').innerHTML=items.length?items.map(([k,v],i)=>card('f'+(i+1),`<span class="num">${esc(v.e)}</span><span class="src">${esc(v.l)}</span>${v.u?`<a href="${esc(v.u)}">în video</a>`:''}`,k,0,v.q,v.a,v.n)).join(''):'<p class="empty">Încă nu ai nicio întrebare preferată. Apasă steluța ☆ de lângă o întrebare ca s-o adaugi aici.</p>';
   cards=[...document.querySelectorAll('.q')];
-  cards.forEach(c=>{c.querySelector('.rev').addEventListener('click',()=>open(c,!c.classList.contains('open')));c.querySelector('.qt').addEventListener('click',()=>open(c,true));c.querySelector('.star').addEventListener('click',e=>{toggleFav(e.currentTarget);renderFav()})});
-  window.scrollTo(0,0);
+  cards.forEach(c=>{c.querySelector('.rev').addEventListener('click',()=>open(c,!c.classList.contains('open')));c.querySelector('.qt').addEventListener('click',()=>open(c,true));c.querySelector('.star').addEventListener('click',e=>{toggleFav(e.currentTarget);renderFav(true)})});
+  if(!keep)window.scrollTo(0,0);
 };
 const SEP='--- date pentru încărcare (nu modifica) ---';
-const download=()=>{const items=Object.values(fav);const txt=`Întrebări preferate – Quiz-uri CMJI (${items.length})\nSalvat la ${new Date().toLocaleDateString('ro-RO')}\n\n`+items.map((v,i)=>`${i+1}. [${v.e} · ${v.l}]\n${v.q}\nRăspuns: ${v.a}${v.n?'\n('+v.n+')':''}${v.u?'\nVideo: '+v.u:''}`).join('\n\n')+`\n\n${SEP}\n${JSON.stringify(fav)}\n`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='intrebari-preferate-cmji.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-const upload=f=>{f.text().then(t=>{const i=t.indexOf(SEP);if(i<0)throw 0;const d=JSON.parse(t.slice(i+SEP.length).trim());let n=0;for(const k in d){if(d[k]&&d[k].q&&!fav[k]){fav[k]=d[k];n++}}saveFav();renderFav();alert(n?`Am adăugat ${n} întrebări din fișier.`:'Toate întrebările din fișier erau deja în listă.')}).catch(()=>alert('Fișierul nu pare descărcat de pe această pagină.'))};
+const download=()=>{const items=Object.values(fav);const E=localE();const ns=Object.keys(E).filter(k=>k.startsWith('s|')&&E[k].v).length;
+  const txt=`Progres Quiz-uri CMJI\nSalvat la ${new Date().toLocaleDateString('ro-RO')}: ${items.length} întrebări preferate, ${ns} întrebări bifate „Știam” / „Nu știam”.\n\nÎNTREBĂRI PREFERATE\n\n`+items.map((v,i)=>`${i+1}. [${v.e} · ${v.l}]\n${v.q}\nRăspuns: ${v.a}${v.n?'\n('+v.n+')':''}${v.u?'\nVideo: '+v.u:''}`).join('\n\n')+`\n\n${SEP}\n${JSON.stringify({v:1,E})}\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='progres-quiz-cmji.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const upload=f=>{f.text().then(t=>{const i=t.indexOf(SEP);if(i<0)throw 0;const d=JSON.parse(t.slice(i+SEP.length).trim());let n=0;
+  if(d&&d.E){n=applyE(mergeE(d.E,localE()))}
+  else{for(const k in d){if(d[k]&&d[k].q&&!fav[k]){fav[k]=d[k];ts['f|'+k]=Date.now();n++}}saveTs();saveFav()}
+  queue();if(cur===null)renderFav(true);else refresh();alert(n?`Am adăugat ${n} elemente din fișier.`:'Tot ce era în fișier exista deja aici.')}).catch(()=>alert('Fișierul nu pare descărcat de pe această pagină.'))};
 const route=()=>{const h=location.hash.slice(1);if(h==='preferate'){renderFav();return}const qz=Q.find(z=>h===z.slug||h.startsWith(z.slug+'-'))||Q[0];if(!qz)return;const fresh=qz!==cur;if(fresh)render(qz);
   const m=h.slice(qz.slug.length).match(/^-q(\d+)$/);
   if(m){const c=document.getElementById('q'+m[1]);if(c){open(c,true);c.scrollIntoView({block:'start'});c.querySelector('.rev').focus({preventScroll:true})}}
   else if(fresh){if(h&&h!==qz.slug){const el=document.getElementById(h);if(el)el.scrollIntoView()}else window.scrollTo(0,0)}};
 document.getElementById('showAll').addEventListener('click',()=>cards.forEach(c=>open(c,true)));
 document.getElementById('hideAll').addEventListener('click',()=>cards.forEach(c=>open(c,false)));
-document.getElementById('reset').addEventListener('click',()=>{st={};save();cards.forEach(paint);tally()});
+document.getElementById('reset').addEventListener('click',()=>{const t=Date.now();for(const q in st)ts['s|'+cur.key+'|'+q]=t;saveTs();st={};save();queue();cards.forEach(paint);tally()});
 document.getElementById('dl').addEventListener('click',download);
+document.getElementById('syncb').addEventListener('click',()=>{const p=document.getElementById('syncp'),o=p.hidden;p.hidden=!o;document.getElementById('syncb').setAttribute('aria-expanded',o);showSync()});
+document.getElementById('tokgo').addEventListener('click',async()=>{const v=document.getElementById('tok').value.trim(),m=document.getElementById('tokmsg');if(!v){m.textContent='Lipește întâi tokenul.';return}
+  sc={token:v,gist:null};saveSc();m.textContent='Mă conectez…';const r=await sync();
+  if(r==='ok'){document.getElementById('tok').value='';m.textContent='';showSync()}
+  else{sc=null;saveSc();setStat('');m.textContent=r===401||r===403?'GitHub a refuzat tokenul. Verifică să fie copiat complet și să aibă bifa „gist”.':'Nu m-am putut conecta la GitHub. Verifică internetul și încearcă din nou.'}});
+document.getElementById('syncnow').addEventListener('click',()=>sync());
+document.getElementById('syncoff').addEventListener('click',()=>{sc=null;saveSc();showSync()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 document.getElementById('ul').addEventListener('click',()=>document.getElementById('ulf').click());
 document.getElementById('ulf').addEventListener('change',e=>{if(e.target.files[0])upload(e.target.files[0]);e.target.value=''});
 addEventListener('hashchange',route);
-if(Q.length)route();else document.getElementById('list').textContent='Încă nu există nicio ediție.';
+if(Q.length){route();if(sc){showSync();sync()}}else document.getElementById('list').textContent='Încă nu există nicio ediție.';
 }
 </script>
 </body>
